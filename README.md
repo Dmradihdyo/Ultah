@@ -1,13 +1,50 @@
-# Website Ulang Tahun Interaktif
+# Website Kejutan Ulang Tahun Interaktif
 
-Website ulang tahun interaktif berbasis alur ruangan sinematik (**Pintu → Meja Kerja → Surat → Kejutan Laptop & Monitor**). Siap di-hosting langsung menggunakan **GitHub Pages** tanpa proses build.
+Pengalaman web interaktif bergaya sinematik yang dirancang layaknya memasuki sebuah ruangan pribadi: dimulai dari pintu kayu dengan smart lock, berlanjut ke meja kerja komputer, membaca surat fisik di atas meja, hingga memicu kejutan ulang tahun pada laptop dan monitor eksternal.
 
-## Struktur Folder
+---
+
+## Ringkasan Alur Pengalaman
+
+1. **Scene Pintu (`DoorScene`)**
+   - Menampilkan pintu kayu bernuansa *light oak* dengan dinding hangat serta *smart door lock* hitam dan keypad numerik (`0–9`, hapus/backspace, dan konfirmasi).
+   - Mendukung input klik/sentuh maupun keyboard fisik (`0–9`, `Backspace`, `Enter`).
+   - PIN salah memberikan feedback getar dan pesan status tanpa membuka pintu; PIN benar (`123456` secara default) memicu animasi gagang dan pintu terbuka dengan transisi kamera masuk ke ruangan.
+
+2. **Scene Meja Kerja (`DeskScene`)**
+   - Menampilkan satu komposisi meja kerja berisi laptop di sisi kiri, monitor eksternal di atas stand kayu, keyboard, mouse, mousepad besar, dan satu surat fisik.
+   - Pada kondisi awal, layar laptop dan monitor berada dalam keadaan mati.
+   - **Hanya surat** yang dapat diklik; seluruh objek lain di meja bersifat dekoratif dan tidak merespons klik.
+
+3. **Scene Surat (`LetterScene`)**
+   - Mengklik surat memicu transisi fokus dari posisi surat di meja menuju tampilan kertas *ivory/cream* di tengah layar dengan latar belakang meja yang dibuat redup dan blur.
+   - Isi surat saat ini sengaja dikosongkan dan dapat diisi kapan saja melalui satu file konfigurasi.
+   - Tombol **Tutup surat** (atau tombol `Esc`) mengembalikan surat ke posisi semula di meja sebelum kejutan dimulai.
+
+4. **Sequence Kejutan Ulang Tahun (`BirthdaySequence`)**
+   Berjalan otomatis setelah surat selesai ditutup dengan timing presisi:
+   - **Detik `0.0`**: Laptop menyala terlebih dahulu dengan efek *glitch* (scanline, gangguan sinyal, dan pergeseran RGB) disertai suara elektronik.
+   - **Detik `2.0`**: Monitor eksternal menyala menampilkan ucapan ulang tahun (`HAPPY BIRTHDAY!`) beserta animasi kembang api/confetti dan audio perayaan, sementara laptop tetap menampilkan *glitch*.
+   - **Detik `7.0`**: Kedua layar mati kembali ke kondisi awal sehingga meja kembali *idle* dan kejutan dapat diulang dengan membuka dan menutup surat lagi tanpa memuat ulang halaman.
+
+---
+
+## Teknologi yang Digunakan
+
+- **HTML5 & JavaScript (ES Modules)** — Arsitektur modular tanpa memerlukan proses build Node.js.
+- **Tailwind CSS** — Layout responsif untuk desktop dan mobile.
+- **GSAP 3** — Timeline animasi sinematik untuk bukaan pintu, transisi surat, efek *glitch* laptop, dan *power-on/off* monitor.
+- **Howler.js & Web Audio API** — Pengelolaan audio (dengan efek suara *glitch* dan melodi ulang tahun sintetis bawaan apabila file MP3 kustom belum ditambahkan, serta tombol mute/unmute).
+- **HTML5 Canvas** — Generator tekstur material prosedural (serat kayu, dinding plester, *desk mat*, kertas) dan partikel kembang api/confetti.
+
+---
+
+## Struktur Proyek
 
 ```text
 .
-├── index.html                    # Entry point utama (root untuk GitHub Pages)
-├── README.md                     # Dokumentasi proyek & panduan deploy
+├── index.html                    # Entry point utama
+├── README.md                     # Rangkuman dan panduan proyek
 ├── serve.ps1                     # Server lokal opsional untuk uji coba di Windows
 ├── .nojekyll                     # Menonaktifkan Jekyll di GitHub Pages
 ├── .gitignore                    # Mengabaikan file sistem/editor
@@ -19,40 +56,43 @@ Website ulang tahun interaktif berbasis alur ruangan sinematik (**Pintu → Meja
 └── src/
     ├── main.js                   # Inisialisasi aplikasi & penghubung antar-scene
     ├── audio/
-    │   └── audioManager.js       # Pengelola audio (Howler.js + Web Audio fallback)
+    │   └── audioManager.js       # Pengelola audio & fallback Web Audio API
     ├── components/
-    │   ├── DoorScene.js          # Scene 1: Pintu kayu & smart lock keypad PIN
-    │   ├── DeskScene.js          # Scene 2: Meja kerja (hanya surat yang interaktif)
+    │   ├── DoorScene.js          # Scene 1: Pintu kayu & keypad PIN
+    │   ├── DeskScene.js          # Scene 2: Meja kerja & surat interaktif
     │   ├── LetterScene.js        # Scene 3: Tampilan membaca surat
-    │   └── BirthdaySequence.js   # Scene 4: Kejutan laptop (0–7s) & monitor (2–7s)
+    │   └── BirthdaySequence.js   # Scene 4: Sequence glitch & ucapan monitor
     ├── config/
-    │   └── birthdayConfig.js     # Pusat konfigurasi PIN, isi surat, ucapan, & aset
+    │   └── birthdayConfig.js     # Pusat konfigurasi PIN, surat, ucapan, & timing
     ├── state/
-    │   └── sceneMachine.js       # State machine antar-scene
+    │   └── sceneMachine.js       # State machine pengatur transisi scene
     └── utils/
-        └── proceduralTextures.js # Generator tekstur kayu, dinding, mat, & kertas
+        └── proceduralTextures.js # Generator tekstur material prosedural
 ```
 
-## Cara Hosting di GitHub Pages
+---
 
-1. Buat repository baru di GitHub dan push seluruh isi folder ini ke branch `main`.
-2. Buka **Settings → Pages** di repository GitHub Anda.
-3. Pada bagian **Build and deployment → Source**, pilih **Deploy from a branch**.
-4. Pilih branch **`main`** dan folder **`/ (root)`**, lalu klik **Save**.
-5. Tunggu beberapa saat hingga URL `https://<username>.github.io/<nama-repo>/` aktif.
+## Konfigurasi & Kustomisasi
 
-## Cara Mengubah PIN, Isi Surat, & Aset
+Seluruh teks, PIN, dan pengaturan berada di [`src/config/birthdayConfig.js`](src/config/birthdayConfig.js):
 
-Edit file `src/config/birthdayConfig.js`:
-- **PIN**: Default `"123456"` (6 digit).
-- **Isi Surat**: Saat ini sengaja dikosongkan (`title`, `body`, `senderName`, `recipientName`). Isi kapan saja di bagian `letterContent`.
-- **Ucapan Monitor**: Ubah `birthdayDisplay.headline`, `recipientName`, dan `subMessage`.
-- **Foto & Audio Kustom (Opsional)**: Letakkan file ke `assets/` (`door-scene.png`, `desk-scene.png`, `paper-texture.png`) atau `assets/audio/` (`glitch.mp3`, `birthday.mp3`), lalu aktifkan `useCustomAssets: true` / `useCustomAudio: true`.
+- **PIN Akses**: Default `123456` (`pin.code` dan `pin.length`).
+- **Isi Surat**: Edit objek `letterContent` (`title`, `body`, `senderName`, `recipientName`).
+- **Ucapan Monitor**: Edit objek `birthdayDisplay` (`headline`, `recipientName`, `subMessage`).
+- **Aset Foto Kustom (Opsional)**: Tambahkan `door-scene.png`, `desk-scene.png`, dan `paper-texture.png` ke folder `assets/`, lalu ubah `assets.useCustomAssets` menjadi `true`.
+- **Audio Kustom (Opsional)**: Tambahkan `glitch.mp3` dan `birthday.mp3` ke folder `assets/audio/`, lalu ubah `audio.useCustomAudio` menjadi `true`.
 
-## Uji Coba Lokal (Windows)
+---
 
+## Hosting & Uji Coba
+
+### Hosting via GitHub Pages
+1. Push seluruh isi folder ini ke repository GitHub (branch `main`).
+2. Buka **Settings → Pages** pada repository.
+3. Pada **Source**, pilih **Deploy from a branch**, lalu pilih branch **`main`** dan folder **`/ (root)`**, kemudian klik **Save**.
+
+### Uji Coba Lokal (Windows)
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File ".\serve.ps1" -Port 8080
 ```
-
-Buka `http://localhost:8080/` di browser.
+Lalu buka `http://localhost:8080/` di browser.
