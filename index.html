@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Selamat Ulang Tahun</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- GSAP 3 (Primary cinematic timeline engine) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+
+    <!-- Howler.js (Audio lifecycle & mute management) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/howler/2.2.4/howler.min.js"></script>
+
+    <style>
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background-color: #16110d;
+        font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          transition-duration: 0.05s !important;
+        }
+      }
+    </style>
+  </head>
+  <body class="w-screen h-screen overflow-hidden bg-[#16110d] text-stone-100">
+    <!-- Subtle Audio Mute/Unmute Control -->
+    <button
+      type="button"
+      id="mute-toggle-btn"
+      aria-pressed="false"
+      aria-label="Bisukan suara"
+      class="fixed top-4 right-4 z-50 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-stone-950/60 hover:bg-stone-950/80 backdrop-blur-md text-stone-200 text-xs border border-white/15 shadow-lg transition focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 cursor-pointer"
+    ></button>
+
+    <!-- Scene 1: Door & Smart Lock -->
+    <main id="app-viewport" class="relative w-full h-full">
+      <section id="door-scene-container" class="absolute inset-0 w-full h-full"></section>
+
+      <!-- Scene 2: Computer Desk -->
+      <section id="desk-scene-container" class="hidden absolute inset-0 w-full h-full"></section>
+
+      <!-- Scene 3: Inspectable Physical Letter -->
+      <section id="letter-scene-container" class="hidden"></section>
+    </main>
+
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>
